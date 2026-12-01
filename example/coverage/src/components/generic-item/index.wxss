@@ -1,3 +1,70 @@
 .generic-item {
-  color: blue;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 88rpx;
+  padding: 16rpx;
+  text-align: left;
+  background: #fff;
+  border: 1rpx solid #dfe5f0;
+  border-radius: 12rpx;
+}
+
+.generic-item::after {
+  display: none;
+}
+
+.selection-dot {
+  flex-shrink: 0;
+  width: 34rpx;
+  height: 34rpx;
+  margin-right: 14rpx;
+  color: #fff;
+  font-size: 22rpx;
+  line-height: 34rpx;
+  text-align: center;
+  border: 2rpx solid #b6c1d3;
+  border-radius: 50%;
+}
+
+.generic-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.generic-label {
+  color: #17233c;
+  font-size: 25rpx;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.generic-meta {
+  margin-top: 4rpx;
+  color: #61708a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 20rpx;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+.generic-state {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  color: #2852c7;
+  font-size: 22rpx;
+}
+
+.generic-item.is-selected {
+  background: #eef3ff;
+  border-color: #8fa9eb;
+}
+
+.generic-item.is-selected .selection-dot {
+  background: #2852c7;
+  border-color: #2852c7;
+}
+
+.generic-item--hover {
+  background: #f3f6fc;
 }

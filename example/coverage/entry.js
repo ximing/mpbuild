@@ -1,4 +1,10 @@
 module.exports = {
+  window: {
+    navigationBarTitleText: 'mpbuild 实验室',
+    navigationBarBackgroundColor: '#F4F6FA',
+    navigationBarTextStyle: 'black',
+    backgroundColor: '#F4F6FA',
+  },
   router: [
     {
       root: '',

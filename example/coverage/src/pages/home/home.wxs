@@ -1,1 +1,10 @@
-var marker = 'wxs-marker';
+var marker = 'wxs-marker'
+
+function format(value) {
+  return 'WXS / ' + value
+}
+
+module.exports = {
+  marker: marker,
+  format: format,
+}

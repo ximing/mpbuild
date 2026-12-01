@@ -1,1 +1,10 @@
-<view class="badge">badge</view>
+<button
+  class="badge badge--{{tone}}"
+  bindtap="cycleTone"
+  hover-class="badge--pressed"
+  aria-label="切换构建状态徽标"
+>
+  <view class="badge-dot"/>
+  <text>{{label}}</text>
+  <text class="badge-value">{{value}}</text>
+</button>

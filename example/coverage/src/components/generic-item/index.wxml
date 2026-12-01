@@ -1,1 +1,13 @@
-<view class="generic-item">generic-item</view>
+<button
+  class="generic-item {{selected ? 'is-selected' : ''}}"
+  bindtap="select"
+  hover-class="generic-item--hover"
+  aria-pressed="{{selected}}"
+>
+  <view class="selection-dot">{{selected ? '✓' : ''}}</view>
+  <view class="generic-copy">
+    <view class="generic-label">{{label}}</view>
+    <view class="generic-meta">{{meta}}</view>
+  </view>
+  <view class="generic-state">{{selected ? '已选择' : '选择'}}</view>
+</button>

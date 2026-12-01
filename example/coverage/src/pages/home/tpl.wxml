@@ -1,3 +1,4 @@
 <template name="cov">
-  <view>tpl-marker</view>
+  <view class="template-token">{{label}} · {{value}}</view>
+  <view class="template-marker">tpl-marker · {{marker}}</view>
 </template>

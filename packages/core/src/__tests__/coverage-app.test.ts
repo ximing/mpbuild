@@ -46,7 +46,11 @@ describe('example/coverage', () => {
     'builds through the real CLI and checks supported outputs',
     { timeout: 180_000 },
     async () => {
-      if (!existsSync(join(coverageRoot, 'node_modules/cov-id'))) {
+      if (
+        !existsSync(join(coverageRoot, 'node_modules/cov-id')) ||
+        !existsSync(join(coverageRoot, 'node_modules/miniprogram-api-typings')) ||
+        !existsSync(join(coverageRoot, 'node_modules/typescript'))
+      ) {
         const installed = spawnSync(
           'npm',
           ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false'],
@@ -66,6 +70,13 @@ describe('example/coverage', () => {
       })
       expect(built.status, `${built.stdout}\n${built.stderr}`).toBe(0)
 
+      const typechecked = spawnSync('npm', ['run', 'typecheck'], {
+        cwd: coverageRoot,
+        encoding: 'utf8',
+        env: { ...process.env, NODE_OPTIONS: '' },
+      })
+      expect(typechecked.status, `${typechecked.stdout}\n${typechecked.stderr}`).toBe(0)
+
       const existingProject = existsSync(join(dist, 'project.config.json'))
         ? JSON.parse(readDist('project.config.json'))
         : undefined
@@ -76,7 +87,10 @@ describe('example/coverage', () => {
       expect(analyzed.status, `${analyzed.stdout}\n${analyzed.stderr}`).toBe(0)
       expect(existsSync(join(dist, 'mpbuild-analyze.json'))).toBe(true)
 
-      expect(existsSync(join(coverageRoot, 'src/app.js'))).toBe(true)
+      expect(existsSync(join(coverageRoot, 'src/app.ts'))).toBe(true)
+      expect(existsSync(join(coverageRoot, 'src/app.js'))).toBe(false)
+      expect(existsSync(join(coverageRoot, 'src/pages/home/index.wx.ts'))).toBe(true)
+      expect(existsSync(join(coverageRoot, 'src/pages/home/index.wx.js'))).toBe(false)
       expect(existsSync(join(coverageRoot, 'src/app.json'))).toBe(false)
       expect(existsSync(join(dist, 'app.js'))).toBe(true)
       expect(existsSync(join(dist, 'pages/home/index.wx.js'))).toBe(false)
@@ -100,11 +114,10 @@ describe('example/coverage', () => {
 
       const homeJson = JSON.parse(readDist('pages/home/index.json')) as {
         usingComponents: { badge: string }
-        componentGenerics: { item: { default: string }; slot: boolean }
+        componentGenerics: { item: { default: string } }
       }
       expect(homeJson.usingComponents.badge).toBe('../../components/badge/index')
       expect(homeJson.componentGenerics.item.default).toBe('../../components/generic-item/index')
-      expect(homeJson.componentGenerics.slot).toBe(true)
 
       const homeWxml = readDist('pages/home/index.wxml')
       expect(homeWxml).toContain('wx-tpl')
@@ -151,14 +164,14 @@ describe('example/coverage', () => {
 
       const analyzeJson = JSON.parse(readDist('mpbuild-analyze.json')) as AnalyzeJson
       expect(analyzeJson.edges.some((edge) => edge.raw === true || edge.raw === 'true')).toBe(false)
-      expect(analyzeJson.nodes.some((node) => node.id.startsWith('@extra/') && node.id.endsWith('.js'))).toBe(
+      expect(analyzeJson.nodes.some((node) => node.id.startsWith('@extra/') && node.id.endsWith('.ts'))).toBe(
         true,
       )
-      const shared = analyzeJson.nodes.find((node) => node.id === 'utils/shared.js')
+      const shared = analyzeJson.nodes.find((node) => node.id === 'utils/shared.ts')
       expect(shared?.owner).toBe('shared')
       expect(
         analyzeJson.placements
-          .filter((placement) => placement.moduleId === 'utils/shared.js')
+          .filter((placement) => placement.moduleId === 'utils/shared.ts')
           .map((placement) => placement.package)
           .sort(),
       ).toEqual(['pkg-a', 'pkg-b'])

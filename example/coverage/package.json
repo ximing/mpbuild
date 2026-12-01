@@ -2,8 +2,19 @@
   "name": "coverage",
   "private": true,
   "version": "1.0.0",
-  "description": "mpbuild feature-coverage miniprogram",
+  "description": "Interactive mpbuild feature-coverage TypeScript miniprogram",
+  "scripts": {
+    "build": "node ../../packages/cli/bin/mpb.js build",
+    "dev": "node ../../packages/cli/bin/mpb.js dev",
+    "analyze": "node ../../packages/cli/bin/mpb.js analyze",
+    "inspect": "node ../../packages/cli/bin/mpb.js inspect graph",
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
     "cov-id": "file:./vendor/cov-id"
+  },
+  "devDependencies": {
+    "miniprogram-api-typings": "^4.0.0",
+    "typescript": "^5.7.3"
   }
 }

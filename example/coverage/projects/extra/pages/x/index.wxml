@@ -1,1 +1,24 @@
-<view>extra</view>
+<view class="detail-page">
+  <view class="detail-topline"><text>{{kind}}</text><text>{{root}}</text></view>
+  <view class="detail-title">{{title}}</view>
+  <view class="detail-description">{{description}}</view>
+
+  <view class="owner-diagram">
+    <view class="owner-source">helper.ts</view>
+    <view class="owner-line"/>
+    <view class="owner-target">{{relation}}</view>
+  </view>
+
+  <view class="result-card">
+    <view class="result-label">运行时模块值</view>
+    <view class="result-value" user-select>{{value}}</view>
+    <view class="result-path"><text>源码</text><text user-select>{{source}}</text></view>
+    <view class="result-path"><text>产物</text><text user-select>{{output}}</text></view>
+  </view>
+
+  <button class="detail-primary" bindtap="copyValue" hover-class="detail-primary--hover">复制模块值</button>
+  <button class="detail-secondary" bindtap="goBack" hover-class="detail-secondary--hover">返回能力地图</button>
+
+  <view class="detail-note"><view class="note-title">这次验证了什么</view>{{note}}</view>
+  <view class="detail-footer">mpbuild · feature coverage</view>
+</view>

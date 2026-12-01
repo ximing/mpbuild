@@ -1,3 +1,48 @@
 .badge {
-  color: red;
+  display: inline-flex;
+  align-items: center;
+  min-height: 64rpx;
+  margin: 0;
+  padding: 0 18rpx;
+  color: #2852c7;
+  font-size: 24rpx;
+  line-height: 1.4;
+  background: #eaf0ff;
+  border: 1rpx solid #cddafb;
+  border-radius: 999rpx;
+}
+
+.badge::after {
+  display: none;
+}
+
+.badge-dot {
+  width: 12rpx;
+  height: 12rpx;
+  margin-right: 10rpx;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.badge-value {
+  margin-left: 12rpx;
+  padding-left: 12rpx;
+  font-weight: 700;
+  border-left: 1rpx solid currentColor;
+}
+
+.badge--success {
+  color: #0c7656;
+  background: #e4f5ed;
+  border-color: #bfe4d3;
+}
+
+.badge--warning {
+  color: #8a5416;
+  background: #fff1dc;
+  border-color: #ecd4ad;
+}
+
+.badge--pressed {
+  opacity: 0.7;
 }

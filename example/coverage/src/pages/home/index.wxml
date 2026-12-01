@@ -1,11 +1,229 @@
 <import src="./tpl.wxml"/>
-<include src="./part.wxml"/>
 <wxs src="./home.wxs" module="m"/>
-<badge/>
-<template is="cov"/>
-<!-- @ifdef wx -->
-<view>wx-tpl</view>
-<!-- @endif -->
-<!-- @ifdef mt -->
-<view>mt-tpl</view>
-<!-- @endif -->
+
+<view class="home">
+  <view class="hero">
+    <view class="hero-top">
+      <view class="brand">
+        <view class="brand-mark">m/</view>
+        <view>
+          <view class="brand-name">mpbuild</view>
+          <view class="brand-meta">coverage · weapp</view>
+        </view>
+      </view>
+      <view class="live-pill"><view class="live-dot"/>5.x</view>
+    </view>
+
+    <view class="hero-title">小程序构建实验室</view>
+    <view class="hero-description">从 TypeScript 源码到真实分包产物，逐项点一点。</view>
+
+    <view class="pipeline" aria-label="构建流水线">
+      <block wx:for="{{pipeline}}" wx:key="label">
+        <button
+          class="pipeline-step {{activePipeline === index ? 'is-active' : ''}}"
+          data-index="{{index}}"
+          bindtap="selectPipeline"
+          hover-class="pipeline-step--hover"
+          aria-label="查看{{item.label}}阶段"
+        >
+          <view class="pipeline-node">{{index + 1}}</view>
+          <text>{{item.label}}</text>
+        </button>
+        <view wx:if="{{index < pipeline.length - 1}}" class="pipeline-link {{activePipeline > index ? 'is-active' : ''}}"/>
+      </block>
+    </view>
+    <view class="pipeline-detail" wx:if="{{pipelineCurrent}}">
+      <text class="pipeline-file">{{pipelineCurrent.file}}</text>
+      <text class="pipeline-description">{{pipelineCurrent.description}}</text>
+    </view>
+  </view>
+
+  <view class="workspace-tabs" aria-role="tablist">
+    <button
+      wx:for="{{tabs}}"
+      wx:key="id"
+      class="workspace-tab {{activeTab === item.id ? 'is-active' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="switchTab"
+      hover-class="workspace-tab--hover"
+      aria-role="tab"
+      aria-selected="{{activeTab === item.id}}"
+    >
+      <text>{{item.label}}</text>
+      <text class="tab-count">{{item.count}}</text>
+    </button>
+  </view>
+
+  <view wx:if="{{activeTab === 'features'}}" class="workspace-panel">
+    <view class="section-heading">
+      <view>
+        <view class="section-title">能力触手可及</view>
+        <view class="section-subtitle">展开看源码，点击看运行结果。</view>
+      </view>
+      <view class="section-badge">本地演示</view>
+    </view>
+
+    <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="filters">
+      <view class="filter-track">
+        <button
+          wx:for="{{categories}}"
+          wx:key="id"
+          class="filter-chip {{activeCategory === item.id ? 'is-active' : ''}}"
+          data-id="{{item.id}}"
+          bindtap="filterFeatures"
+          hover-class="filter-chip--hover"
+        >{{item.label}}</button>
+      </view>
+    </scroll-view>
+
+    <view class="feature-sheet">
+      <view wx:for="{{visibleFeatures}}" wx:key="id" class="feature-row {{expandedId === item.id ? 'is-expanded' : ''}}">
+        <button
+          class="feature-trigger"
+          data-id="{{item.id}}"
+          bindtap="toggleFeature"
+          hover-class="feature-trigger--hover"
+          aria-expanded="{{expandedId === item.id}}"
+        >
+          <view class="feature-mark feature-mark--{{item.category}}">{{item.mark}}</view>
+          <view class="feature-copy">
+            <view class="feature-title">{{item.title}}</view>
+            <view class="feature-summary">{{item.summary}}</view>
+            <view class="feature-result {{item.id === 'dynamic' && dynamicState === 'loaded' ? 'is-success' : ''}}">{{item.result}}</view>
+          </view>
+          <view class="feature-chevron {{expandedId === item.id ? 'is-open' : ''}}">⌄</view>
+        </button>
+
+        <view wx:if="{{expandedId === item.id}}" class="feature-detail">
+          <view class="detail-description">{{item.detail}}</view>
+
+          <view wx:if="{{item.demo === 'badge'}}" class="interactive-demo">
+            <badge id="badge-demo" label="构建状态" value="通过" tone="{{badgeTone}}" bind:change="onBadgeChange"/>
+            <view class="demo-feedback">{{componentFeedback}}</view>
+          </view>
+
+          <view wx:if="{{item.demo === 'generic'}}" class="interactive-demo">
+            <item
+              id="generic-demo"
+              label="默认抽象组件"
+              meta="generic-item/index.ts"
+              selected="{{genericSelected}}"
+              bind:select="onGenericSelect"
+            />
+            <view class="demo-feedback">{{genericFeedback}}</view>
+          </view>
+
+          <view wx:if="{{item.demo === 'template'}}" class="interactive-demo template-demo">
+            <template is="cov" data="{{label: 'template', value: m.format(m.marker), marker: m.marker}}"/>
+            <include src="./part.wxml"/>
+            <!-- @ifdef wx -->
+            <view class="platform-proof">wx-tpl · {{platformProof}}</view>
+            <!-- @endif -->
+            <!-- @ifdef mt -->
+            <view class="platform-proof">mt-tpl</view>
+            <!-- @endif -->
+          </view>
+
+          <view wx:if="{{item.action === 'dynamic'}}" class="dynamic-actions">
+            <button
+              class="primary-action"
+              loading="{{dynamicState === 'loading'}}"
+              disabled="{{dynamicState === 'loading'}}"
+              catchtap="runDynamicImport"
+              hover-class="primary-action--hover"
+            >{{dynamicState === 'loaded' ? '再次加载模块' : dynamicState === 'loading' ? '正在加载' : '加载 dyn.ts'}}</button>
+            <text class="dynamic-hint">模块只在你点击后执行</text>
+          </view>
+
+          <view class="code-block">
+            <view class="code-caption">
+              <text>源码片段</text>
+              <button data-id="{{item.id}}" catchtap="copyFeature" hover-class="code-copy--hover">
+                {{copiedFeature === item.id ? '已复制' : '复制'}}
+              </button>
+            </view>
+            <text class="code-text" user-select>{{item.code}}</text>
+            <view class="output-line">
+              <text class="output-label">产物 / 结果</text>
+              <text user-select>{{item.output}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{activeTab === 'packages'}}" class="workspace-panel">
+    <view class="section-heading">
+      <view>
+        <view class="section-title">依赖归属，跳进去看</view>
+        <view class="section-subtitle">每个页面都读取自己的真实模块。</view>
+      </view>
+      <view class="section-badge">duplicate</view>
+    </view>
+
+    <view class="package-canvas">
+      <view class="main-node">main</view>
+      <view class="package-trunk"/>
+      <view class="package-branches">
+        <view>pkg-a</view>
+        <view>pkg-b</view>
+        <view>pkg-ind</view>
+      </view>
+      <view class="package-caption">shared.ts 分别进入 pkg-a 与 pkg-b；独立分包只携带 local.ts。</view>
+    </view>
+
+    <view class="package-list">
+      <button
+        wx:for="{{packages}}"
+        wx:key="root"
+        class="package-card"
+        data-path="{{item.path}}"
+        bindtap="openPackage"
+        hover-class="package-card--hover"
+      >
+        <view class="package-card-top">
+          <text class="package-root">{{item.root}}</text>
+          <text class="package-kind">{{item.kind}}</text>
+        </view>
+        <view class="package-title">{{item.title}}</view>
+        <view class="package-description">{{item.description}}</view>
+        <view class="package-output">
+          <text user-select>{{item.output}}</text>
+          <text class="package-enter">打开</text>
+        </view>
+      </button>
+    </view>
+  </view>
+
+  <view wx:if="{{activeTab === 'commands'}}" class="workspace-panel">
+    <view class="section-heading">
+      <view>
+        <view class="section-title">从构建到图检查</view>
+        <view class="section-subtitle">按顺序准备，再按需执行。</view>
+      </view>
+      <view class="section-badge">CLI</view>
+    </view>
+
+    <view class="command-list">
+      <view wx:for="{{commands}}" wx:key="id" class="command-card">
+        <view class="command-index">{{index + 1}}</view>
+        <view class="command-body">
+          <view class="command-heading">
+            <text class="command-title">{{item.title}}</text>
+            <text class="command-cwd">{{item.cwd}}</text>
+          </view>
+          <view class="command-description">{{item.description}}</view>
+          <view class="command-code">
+            <text user-select>{{item.command}}</text>
+            <button data-id="{{item.id}}" bindtap="copyCommand" hover-class="command-copy--hover">
+              {{copiedCommand === item.id ? '已复制' : '复制命令'}}
+            </button>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="page-footer">所有演示均离线运行，不请求网络。</view>
+</view>

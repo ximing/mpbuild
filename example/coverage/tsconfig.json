@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2018",
+    "module": "CommonJS",
+    "moduleResolution": "Node",
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@utils/*": ["src/utils/*"],
+      "@extra/*": ["projects/extra/*"]
+    },
+    "types": ["miniprogram-api-typings"]
+  },
+  "include": ["src/**/*.ts", "projects/**/*.ts"],
+  "exclude": ["dist", "dist-check", "dist-min", "node_modules", "vendor"]
+}
