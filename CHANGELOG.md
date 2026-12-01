@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [5.1.0](https://github.com/ximing/mpbuild/compare/v5.0.0...v5.1.0) (2026-12-01)
+
+5.1 增加微信小游戏构建目标，补齐覆盖能力示例，并把文档站、CI 与 Node 版本更新到当前工具链。
+
+### Features
+
+* 新增 `target: 'wegame'` 小游戏构建目标：生成 `game.json`、计算包闭包、校验产物边界，并输出本地体积报告；新增 `example/minigame` 覆盖普通分包、独立分包、开放数据域和 Worker
+* CLI 的 `build` / `analyze` / `inspect` 在命令结束后释放已加载的配置依赖
+* coverage 示例迁移到 strict TypeScript，首页可交互展示路由、分包、组件、插件与 CLI 能力
+* 文档站改为 Vite + React + TS，补充流水线图示、迁移指南和 wegame 设计文档
+
+### Bug Fixes
+
+* `usingComponents` 与 `componentGenerics` 的声明路径不再带 `.js` 后缀
+* `dev` 与 patch 增量构建共用 topology fingerprint
+
+### Chores
+
+* `@mpbuild/*` 包目录从 `v5/` 提升到 `packages/`
+* CI 改用 Node 24，gh-pages 部署改用 `GITHUB_TOKEN`
+* 升级 postcss-selector-parser、zod、vite、nanoid 等依赖
+
 ## [5.0.0](https://github.com/ximing/mpbuild/compare/v4.0.8...v5.0.0) (2026-08-20)
 
 5.0 是一次图驱动的整体重写（方案 C）。npm 包改为有作用域的 [`@mpbuild/core`](https://www.npmjs.com/package/@mpbuild/core) 与 [`@mpbuild/cli`](https://www.npmjs.com/package/@mpbuild/cli)，命令为 `mpb`；历史上的无作用域 `mpbuild@4` 已冻结，源码移出本仓库。迁移见 [docs/migration-v5.md](docs/migration-v5.md)。
