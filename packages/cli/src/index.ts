@@ -6,6 +6,7 @@ import {
   formatGraphInspect,
   isError,
   loadConfig,
+  releaseConfig,
 } from '@mpbuild/core'
 
 /** inspect graph：loadConfig + analyze。build：run 一次，`--minify` 覆盖 compile.minify。 */
@@ -15,11 +16,15 @@ export async function run(argv: string[] = process.argv): Promise<void> {
     if (!config) {
       return
     }
-    const { graph, diagnostics } = await createCompiler(config).analyze()
-    printDiagnostics(diagnostics)
-    console.log(formatGraphInspect(graph))
-    if (diagnostics.some(isError)) {
-      process.exitCode = 1
+    try {
+      const { graph, diagnostics } = await createCompiler(config).analyze()
+      printDiagnostics(diagnostics)
+      console.log(formatGraphInspect(graph))
+      if (diagnostics.some(isError)) {
+        process.exitCode = 1
+      }
+    } finally {
+      releaseConfig(config)
     }
     return
   }
@@ -37,16 +42,20 @@ export async function run(argv: string[] = process.argv): Promise<void> {
     if (!config) {
       return
     }
-    const { graph, plan, diagnostics } = await createCompiler(config).analyze()
-    printDiagnostics(diagnostics)
-    const outputDir = resolve(config.rootDir, config.output.dir)
-    await mkdir(outputDir, { recursive: true })
-    await writeFile(
-      join(outputDir, 'mpbuild-analyze.json'),
-      `${JSON.stringify(formatAnalyzeJson(graph, plan), null, 2)}\n`,
-    )
-    if (diagnostics.some(isError)) {
-      process.exitCode = 1
+    try {
+      const { graph, plan, diagnostics } = await createCompiler(config).analyze()
+      printDiagnostics(diagnostics)
+      const outputDir = resolve(config.rootDir, config.output.dir)
+      await mkdir(outputDir, { recursive: true })
+      await writeFile(
+        join(outputDir, 'mpbuild-analyze.json'),
+        `${JSON.stringify(formatAnalyzeJson(graph, plan), null, 2)}\n`,
+      )
+      if (diagnostics.some(isError)) {
+        process.exitCode = 1
+      }
+    } finally {
+      releaseConfig(config)
     }
     return
   }
@@ -58,12 +67,16 @@ export async function run(argv: string[] = process.argv): Promise<void> {
     if (argv.includes('--minify')) {
       config.compile = { ...config.compile, minify: true }
     }
-    const { diagnostics } = await createCompiler(config, {
-      cache: !argv.includes('--no-cache'),
-    }).run()
-    printDiagnostics(diagnostics)
-    if (diagnostics.some(isError)) {
-      process.exitCode = 1
+    try {
+      const { diagnostics } = await createCompiler(config, {
+        cache: !argv.includes('--no-cache'),
+      }).run()
+      printDiagnostics(diagnostics)
+      if (diagnostics.some(isError)) {
+        process.exitCode = 1
+      }
+    } finally {
+      releaseConfig(config)
     }
     return
   }
