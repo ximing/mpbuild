@@ -21,5 +21,10 @@ typings/wx/r.d.ts
 git_ignore
 dist
 !example/demo/dist
+example/minigame/src-worker-subpackage
+example/minigame/dist-worker-subpackage
+example/minigame/reports
+project.private.config.json
+.process/
 .worktrees/
 .grok/

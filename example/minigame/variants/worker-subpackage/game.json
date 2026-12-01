@@ -1,0 +1,12 @@
+{
+  "deviceOrientation": "portrait",
+  "subpackages": [
+    { "name": "stage-one", "root": "stages/one/" },
+    { "name": "stage-two", "root": "stages/two/" },
+    { "name": "standalone", "root": "standalone/", "independent": true },
+    { "name": "bonus", "root": "single.js" }
+  ],
+  "parallelPreloadSubpackages": [{ "name": "stage-one" }],
+  "openDataContext": "open-data",
+  "workers": { "path": "workers", "isSubpackage": true }
+}

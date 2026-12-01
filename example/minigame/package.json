@@ -1,0 +1,16 @@
+{
+  "name": "mpbuild-minigame-example",
+  "private": true,
+  "type": "module",
+  "description": "Playable WeChat mini game build exercised by mpbuild target wegame",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:worker-subpackage": "node scripts/build.mjs --variant worker-subpackage",
+    "verify": "node scripts/verify-output.mjs && node scripts/simulate-host.mjs && node scripts/verify-selftest.mjs",
+    "verify:worker-subpackage": "node scripts/verify-output.mjs --variant worker-subpackage && node scripts/simulate-host.mjs --variant worker-subpackage && node scripts/verify-selftest.mjs --variant worker-subpackage",
+    "watch": "node scripts/build.mjs --watch"
+  },
+  "dependencies": {
+    "mini-score": "file:./vendor/mini-score"
+  }
+}
