@@ -1,4 +1,5 @@
-import { basename, dirname, resolve, sep } from 'node:path'
+import { AsyncLocalStorage } from 'node:async_hooks'
+import { basename, dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import chokidar from 'chokidar'
 import type { SubProject } from '../config/schema.js'
 import { posixJoin, posixRelative } from '../graph/walk.js'
@@ -103,23 +104,43 @@ function classifyAbs(
   return { id: posixRelative(srcDir, abs), extra: false }
 }
 
-/** chokidar 监听 paths，80ms debounce 后按事件类型回调。id 走 graphIdFromAbs。 */
-export async function startWatch(input: {
+export interface WatchTarget {
   paths: string[]
   srcDir: string
   graph: ModuleGraph
   projects?: SubProject[]
   reloadFiles?: string[]
+  outputDir?: string
+}
+
+/**
+ * close() 的契约：
+ * - 从 tick 外部调用时，等待正在进行的 onTick / onConfigChange 结束，然后不再调度。
+ *   close 返回之后不会再写盘，也不会再调用这两个回调。
+ * - 从 onTick / onConfigChange 内部调用时不能等待当前 tick，否则死锁。
+ *   这次调用只阻止后续 tick；当前回调剩下的语句仍会跑完。不要在 await close() 之后继续写盘。
+ * - tick 的拒绝会交给 onError，不会变成未处理的 rejection。
+ */
+export async function startWatch(input: WatchTarget & {
   onTick: (batch: { changedIds: string[]; deletedIds: string[]; addedRelPaths: string[] }) => Promise<void>
   onConfigChange: () => Promise<void>
-}): Promise<{ close(): Promise<void> }> {
-  const keepNpm = new Set(
-    input.paths.filter((p) => p.includes(NODE_MODULES_SEG) || p.includes('/node_modules/')).map((p) => resolve(p)),
-  )
+  onError?: (error: unknown) => void
+}): Promise<{ close(): Promise<'nested' | 'stopped'>; update(next: WatchTarget): Promise<void> }> {
+  let current: WatchTarget = input
+  let keepNpm = npmKeeps(current.paths)
+  let watched = new Set(current.paths.map((file) => resolve(file)))
+  let arming = false
+  let armAt = 0
   const watcher = chokidar.watch(input.paths, {
     ignoreInitial: true,
     ignored: (filePath: string) => {
+      if (basename(filePath).startsWith('.mpbuild-cfg-')) {
+        return true
+      }
       const abs = resolve(filePath)
+      if (current.outputDir && isInside(current.outputDir, abs)) {
+        return true
+      }
       if (keepNpm.has(abs)) {
         return false
       }
@@ -139,40 +160,56 @@ export async function startWatch(input: {
   let timer: ReturnType<typeof setTimeout> | undefined
   let running = false
   let closed = false
+  let watcherClosed = false
+  let flushTail: Promise<void> = Promise.resolve()
+  const flushStore = new AsyncLocalStorage<true>()
 
   const classify = (absPath: string) =>
-    classifyAbs(input.graph, absPath, input.srcDir, input.projects)
+    classifyAbs(current.graph, absPath, current.srcDir, current.projects)
 
-  const flush = async (): Promise<void> => {
+  const stale = (stats?: { mtimeMs?: number }): boolean => {
+    if (!arming) {
+      return false
+    }
+    const mtime = stats?.mtimeMs ?? 0
+    return mtime > 0 && mtime + 20 < armAt
+  }
+
+  const flush = (): Promise<void> => {
     if (closed || running) {
-      return
+      return flushTail
     }
     running = true
-    try {
-      while (!closed) {
-        const reload = configChanged
-        const batch = {
-          addedRelPaths: [...addedRelPaths],
-          deletedIds: [...deletedIds],
-          changedIds: [...changedIds],
+    flushTail = flushStore.run(true, async () => {
+      try {
+        while (!closed) {
+          const reload = configChanged
+          const batch = {
+            addedRelPaths: [...addedRelPaths],
+            deletedIds: [...deletedIds],
+            changedIds: [...changedIds],
+          }
+          addedRelPaths.clear()
+          deletedIds.clear()
+          changedIds.clear()
+          configChanged = false
+          if (reload) {
+            await input.onConfigChange()
+          } else if (batch.addedRelPaths.length || batch.deletedIds.length || batch.changedIds.length) {
+            await input.onTick(batch)
+          }
+          if (closed || configChanged || addedRelPaths.size || deletedIds.size || changedIds.size) {
+            continue
+          }
+          break
         }
-        addedRelPaths.clear()
-        deletedIds.clear()
-        changedIds.clear()
-        configChanged = false
-        if (reload) {
-          await input.onConfigChange()
-        } else if (batch.addedRelPaths.length || batch.deletedIds.length || batch.changedIds.length) {
-          await input.onTick(batch)
-        }
-        if (closed || configChanged || addedRelPaths.size || deletedIds.size || changedIds.size) {
-          continue
-        }
-        break
+      } catch (error) {
+        input.onError?.(error)
+      } finally {
+        running = false
       }
-    } finally {
-      running = false
-    }
+    })
+    return flushTail
   }
 
   const schedule = (): void => {
@@ -184,18 +221,21 @@ export async function startWatch(input: {
     }
     timer = setTimeout(() => {
       timer = undefined
-      void flush()
+      void flush().catch((error) => input.onError?.(error))
     }, DEBOUNCE_MS)
   }
 
-  watcher.on('add', (filePath) => {
-    if (shouldReload(filePath, input.reloadFiles)) {
+  watcher.on('add', (filePath, stats) => {
+    if (stale(stats)) {
+      return
+    }
+    if (shouldReload(filePath, current.reloadFiles)) {
       configChanged = true
     } else {
       const { id, extra } = classify(filePath)
       if (extra) {
         changedIds.add(id)
-      } else if (input.graph.nodes.has(id)) {
+      } else if (current.graph.nodes.has(id)) {
         deletedIds.delete(id)
         changedIds.add(id)
       } else {
@@ -206,7 +246,7 @@ export async function startWatch(input: {
     schedule()
   })
   watcher.on('unlink', (filePath) => {
-    if (shouldReload(filePath, input.reloadFiles)) {
+    if (shouldReload(filePath, current.reloadFiles)) {
       configChanged = true
     } else {
       const { id, extra } = classify(filePath)
@@ -220,8 +260,11 @@ export async function startWatch(input: {
     }
     schedule()
   })
-  watcher.on('change', (filePath) => {
-    if (shouldReload(filePath, input.reloadFiles)) {
+  watcher.on('change', (filePath, stats) => {
+    if (stale(stats)) {
+      return
+    }
+    if (shouldReload(filePath, current.reloadFiles)) {
       configChanged = true
     } else {
       changedIds.add(classify(filePath).id)
@@ -236,12 +279,52 @@ export async function startWatch(input: {
 
   return {
     async close() {
+      const nested = flushStore.getStore() === true
       closed = true
       if (timer) {
         clearTimeout(timer)
         timer = undefined
       }
-      await watcher.close()
+      if (!nested) {
+        await flushTail
+      }
+      if (!watcherClosed) {
+        watcherClosed = true
+        await watcher.close()
+      }
+      return nested ? 'nested' : 'stopped'
+    },
+    async update(next) {
+      const nextPaths = new Set(next.paths.map((file) => resolve(file)))
+      const removed = [...watched].filter((file) => !nextPaths.has(file))
+      const added = [...nextPaths].filter((file) => !watched.has(file))
+      current = next
+      keepNpm = npmKeeps(next.paths)
+      watched = nextPaths
+      if (removed.length === 0 && added.length === 0) {
+        return
+      }
+      arming = true
+      armAt = Date.now()
+      if (removed.length > 0) {
+        watcher.unwatch(removed)
+      }
+      if (added.length > 0) {
+        watcher.add(added)
+      }
+      await new Promise((resolveDelay) => setTimeout(resolveDelay, 80))
+      arming = false
     },
   }
+}
+
+function npmKeeps(paths: string[]): Set<string> {
+  return new Set(
+    paths.filter((file) => file.includes(NODE_MODULES_SEG) || file.includes('/node_modules/')).map((file) => resolve(file)),
+  )
+}
+
+function isInside(root: string, file: string): boolean {
+  const rel = relative(resolve(root), resolve(file))
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel))
 }

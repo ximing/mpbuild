@@ -80,9 +80,21 @@ const subPackageSchema = z
   })
   .default({ shared: 'duplicate' })
 
+const gameBudgetSchema = z.object({
+  main: z.number().positive().optional(),
+  independent: z.number().positive().optional(),
+  total: z.number().positive().optional(),
+})
+
+const gameSchema = z.object({
+  assets: z.array(z.string()).default([]),
+  sizeReport: z.string().optional(),
+  budget: gameBudgetSchema.optional(),
+})
+
 export const userConfigSchema = z.object({
   src: z.string().default('src'),
-  entry: z.union([z.string(), z.record(z.string(), z.unknown())]),
+  entry: z.union([z.string(), z.record(z.string(), z.unknown())]).optional(),
   target: z.union([z.string(), z.custom<TargetAdapter>(isTargetAdapter)]).default('weapp'),
   platform: z.string().optional(),
   output: outputSchema,
@@ -92,6 +104,7 @@ export const userConfigSchema = z.object({
   projects: z.array(subProjectSchema).default([]),
   ifdef: ifdefSchema,
   plugins: z.array(z.any()).optional(),
+  game: gameSchema.optional(),
 })
 
 export interface ResolvedConfig {
@@ -99,7 +112,7 @@ export interface ResolvedConfig {
   src: string
   target: TargetAdapter
   platform?: string
-  entry: string | Record<string, unknown>
+  entry?: string | Record<string, unknown>
   output: { dir: string; npm: string; clean: boolean; componentRelative: boolean }
   resolve: { alias: Record<string, AliasValue>; extensions: TargetAdapter['sourceExts'] }
   compile: {
@@ -112,7 +125,19 @@ export interface ResolvedConfig {
   ifdef: { tokens: Record<string, boolean | string>; blockcode: boolean }
   appEntry: AppEntry
   configPath: string
+  /**
+   * loadConfig 记录的本地静态配置依赖，realpath，不含入口本身。
+   * 不含动态 import()、裸包名、node_modules、项目根之外、import type 和 resolve.alias。
+   * 手写的 ResolvedConfig 可以省略。
+   */
+  configDeps?: string[]
   plugins?: Plugin[]
+  /** 小游戏资源 glob 与本地体积预算。不写入 game.json。 */
+  game?: {
+    assets: string[]
+    sizeReport?: string
+    budget?: { main?: number; independent?: number; total?: number }
+  }
   /** loadConfig 跳过 leftover .ts 时的 warning；手写 config 可省略 */
   loadWarnings?: Diagnostic[]
 }

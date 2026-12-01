@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import type { AliasValue, SubProject } from '../config/schema.js'
 import type { AbstractKind, TargetAdapter } from '../types.js'
@@ -278,7 +278,30 @@ function resolveNpm(
   if (!parsed) {
     return undefined
   }
-  let dir = dirname(resolve(importer))
+  const logical = dirname(resolve(importer))
+  const found = walkNpm(logical, parsed, kind, adapter, platform)
+  if (found) {
+    return found
+  }
+  try {
+    const real = dirname(realpathSync(importer))
+    if (real !== logical) {
+      return walkNpm(real, parsed, kind, adapter, platform)
+    }
+  } catch {
+    // 逻辑路径已经走完
+  }
+  return undefined
+}
+
+function walkNpm(
+  start: string,
+  parsed: { name: string; subpath: string },
+  kind: AbstractKind,
+  adapter: TargetAdapter,
+  platform: string | undefined,
+): { id: string; extraWatchFiles: string[] } | undefined {
+  let dir = start
   for (;;) {
     const pkgDir = join(dir, 'node_modules', parsed.name)
     if (isFile(join(pkgDir, 'package.json'))) {

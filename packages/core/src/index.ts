@@ -13,16 +13,18 @@ export type {
   TargetAdapter,
 } from './types.js'
 export { EdgeKinds } from './types.js'
-export { weappAdapter, getTargetAdapter } from './target/index.js'
+export { weappAdapter, wegameAdapter, getTargetAdapter } from './target/index.js'
 export type { Severity, Diagnostic } from './diagnostic/index.js'
 export { diagnostic, isError } from './diagnostic/index.js'
 export type {
   Plugin,
   PluginGenerateContext,
+  PluginGenerateFile,
+  PluginGenerateResult,
   PluginLoadContext,
 } from './types.js'
 export type { ResolvedConfig, AliasValue, SubProject, AppEntry } from './config/schema.js'
-export { defineConfig, loadConfig, reloadConfig, CONFIG_NAMES } from './config/load.js'
+export { defineConfig, loadConfig, reloadConfig, releaseConfig, CONFIG_NAMES } from './config/load.js'
 export { loadAppEntry } from './config/entry.js'
 export type { ResolveRequest, ResolveResult } from './resolve/resolver.js'
 export { resolveId } from './resolve/resolver.js'

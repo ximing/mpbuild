@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { basename } from 'node:path'
 import type { Plugin } from '../types.js'
+import { diagnoseExistingProjectConfig } from '../wegame/project-file.js'
 
 /** 若 dest 已有 adapter.projectConfigFile 则不覆盖。 */
 export function projectConfig(opts: {
@@ -15,8 +16,15 @@ export function projectConfig(opts: {
       if (basename(destPath) !== ctx.adapter.projectConfigFile) {
         return
       }
+      const minigame = ctx.adapter.id === 'wegame'
       if (existsSync(destPath)) {
-        return
+        if (minigame) {
+          const conflict = diagnoseExistingProjectConfig(destPath)
+          if (conflict) {
+            ctx.warn?.(conflict)
+          }
+        }
+        return { destPath, preserve: true }
       }
       const json = {
         description: '项目配置文件',
@@ -28,7 +36,8 @@ export function projectConfig(opts: {
           minified: false,
           ...opts.setting,
         },
-        compileType: 'miniprogram',
+        compileType: minigame ? 'game' : 'miniprogram',
+        ...(minigame ? { miniprogramRoot: './' } : {}),
         appid: opts.appId,
         projectname: opts.projectname,
       }

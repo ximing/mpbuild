@@ -23,5 +23,12 @@ export function topologyFingerprint(graph: ModuleGraph): string {
 }
 
 function packageKey(pkg: PackageInfo): string {
-  return `${pkg.root}\0${pkg.independent === true ? '1' : '0'}`
+  return [
+    pkg.root,
+    pkg.independent === true ? '1' : '0',
+    pkg.kind ?? '',
+    pkg.domain ?? '',
+    pkg.upload ?? '',
+    pkg.rootType ?? '',
+  ].join('\0')
 }

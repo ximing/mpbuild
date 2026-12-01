@@ -25,7 +25,16 @@ export const EdgeKinds = {
   pageSuite: 'page-suite',
   componentSuite: 'component-suite',
   jsonPath: 'json-path',
+  /** 小游戏：脚本引用的 JSON 数据模块，输出为 CJS 包装而不是平台 JSON。 */
+  jsonModule: 'json-module',
 } as const
+
+/** 小游戏执行域。开放数据域和 Worker 与上传包是两维，不要用 owner 表示。 */
+export type ExecutionDomain = 'main' | 'open-data' | 'worker'
+
+export type PackageKind = 'main' | 'normal' | 'independent' | 'worker'
+
+export type PackageRootType = 'directory' | 'file'
 
 export interface Module {
   id: string
@@ -36,6 +45,8 @@ export interface Module {
   pageType?: 'app' | 'page' | 'component'
   /** analyze 之后；'shared' 是保留注解，禁止分包 root 取名 shared */
   owner: 'main' | string
+  /** 小游戏执行域。weapp 不填。 */
+  domain?: ExecutionDomain
   /** load + ifdef 之后、transform 之前的字节 */
   hash: string
   extraWatchFiles?: string[]
@@ -60,6 +71,15 @@ export interface PackageInfo {
   /** 空字符串表示 main */
   root: string
   independent?: boolean
+  /** 稳定 id。main 为 `main`。weapp 可省略。 */
+  id?: string
+  /** game.json 里的 name。 */
+  name?: string
+  kind?: PackageKind
+  rootType?: PackageRootType
+  domain?: ExecutionDomain
+  /** 上传归包。开放域默认 main；Worker 专用分包为 worker。 */
+  upload?: string
 }
 
 export interface ModuleGraph {
@@ -72,7 +92,11 @@ export interface ModuleGraph {
 export interface Placement {
   moduleId: string
   destPath: string
+  /** 上传包 id。main 或分包 root。 */
   package: 'main' | string
+  domain?: ExecutionDomain
+  /** 闭包 id。shared 不是闭包。weapp 可省略，此时与 package 相同。 */
+  closure?: string
 }
 
 export interface Rewrite {
@@ -121,6 +145,10 @@ export interface PluginLoadContext {
 
 export interface PluginGenerateContext {
   adapter: TargetAdapter
+  /**
+   * 真实输出目录。wegame 在提交前调用 generate，因此这里仍是上一轮已提交的树；
+   * 本轮字节用 readStagedFile。weapp 仍在写出之后调用 generate，读 outputDir 就是本轮。
+   */
   outputDir?: string
   rootDir?: string
   srcDir?: string
@@ -128,6 +156,13 @@ export interface PluginGenerateContext {
   plan?: OutputPlan
   addWatchFile?(path: string): void
   warn?(d: Diagnostic): void
+  /**
+   * 读取本轮已暂存产物的副本。路径相对 outputDir，或输出目录内的绝对路径。
+   * 还没暂存则是 undefined。修改返回的 Buffer 不会改变即将提交的字节。
+   */
+  readStagedFile?(path: string): Buffer | undefined
+  /** 本轮到目前为止暂存的相对路径，含更早插件写入。 */
+  listStagedFiles?(): string[]
 }
 
 export interface Plugin {
@@ -136,13 +171,15 @@ export interface Plugin {
   generate?(
     file: { destPath: string; content: string | Buffer; moduleId?: string },
     ctx: PluginGenerateContext,
-  ):
-    | { destPath: string; content: string | Buffer; moduleId?: string }
-    | Array<{ destPath: string; content: string | Buffer; moduleId?: string }>
-    | void
-    | Promise<
-        | { destPath: string; content: string | Buffer; moduleId?: string }
-        | Array<{ destPath: string; content: string | Buffer; moduleId?: string }>
-        | void
-      >
+  ): PluginGenerateResult | Promise<PluginGenerateResult>
 }
+
+/** preserve：文件已存在且本轮继续保留，不能因为没返回 content 就删除。 */
+export type PluginGenerateFile = {
+  destPath: string
+  content?: string | Buffer
+  preserve?: boolean
+  moduleId?: string
+}
+
+export type PluginGenerateResult = PluginGenerateFile | PluginGenerateFile[] | void

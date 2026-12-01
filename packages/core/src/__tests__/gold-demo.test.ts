@@ -163,7 +163,8 @@ describe('projectConfig generate', () => {
       { destPath, content: '' },
       { adapter: weappAdapter, outputDir: dir },
     )
-    expect(again).toBeUndefined()
+    expect(again).toEqual({ destPath, preserve: true })
+    expect(await readFile(destPath, 'utf8')).toBe(first)
     await rm(dir, { recursive: true, force: true })
   })
 })

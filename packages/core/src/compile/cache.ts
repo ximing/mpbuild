@@ -68,6 +68,8 @@ export function transformCacheKey(input: {
   kind: AbstractKind
   ext: string
   npmCompat: boolean
+  targetId?: string
+  jsonWrap?: boolean
 }): string {
   const payload = JSON.stringify({
     hash: input.hash,
@@ -82,6 +84,8 @@ export function transformCacheKey(input: {
     kind: input.kind,
     ext: input.ext,
     npmCompat: input.npmCompat,
+    targetId: input.targetId ?? '',
+    jsonWrap: input.jsonWrap === true,
   })
   return createHash('sha256').update(payload).digest('hex')
 }

@@ -15,6 +15,8 @@ import {
   type Plugin,
   type TargetAdapter,
 } from '../types.js'
+import { isNodeBuiltin } from '../wegame/builtins.js'
+import { extractWegameScript } from '../wegame/script.js'
 import { pageScriptsFromAppJson } from './entries.js'
 import { extractEdges } from './extract.js'
 import { companionPath } from './suite.js'
@@ -238,12 +240,18 @@ export async function processModule(walk: GraphWalk, id: string): Promise<void> 
   const importer = node.sourcePath || join(walk.srcDir, stripVirtualPrefix(id))
   let extractedList: ReturnType<typeof extractEdges>
   try {
-    extractedList = extractEdges({
-      id,
-      kind: node.kind,
-      code,
-      adapter: walk.adapter,
-    })
+    if (walk.adapter.id === 'wegame' && (node.kind === 'script' || node.kind === 'script-module')) {
+      const audited = extractWegameScript(code, node.sourcePath || id)
+      walk.diagnostics.push(...audited.diagnostics)
+      extractedList = audited.edges
+    } else {
+      extractedList = extractEdges({
+        id,
+        kind: node.kind,
+        code,
+        adapter: walk.adapter,
+      })
+    }
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err)
     walk.diagnostics.push(
@@ -256,8 +264,27 @@ export async function processModule(walk: GraphWalk, id: string): Promise<void> 
     )
     return
   }
+  if (walk.adapter.id === 'wegame' && node.kind === 'json') {
+    node.meta = { ...node.meta, mpbuildJsonModule: true }
+  }
+
   for (const extracted of extractedList) {
-    const resolveKind = targetKindFromEdge(extracted.kind)
+    if (walk.adapter.id === 'wegame' && isNodeBuiltin(extracted.raw)) {
+      walk.diagnostics.push(
+        diagnostic({
+          code: 'WEGAME_NODE_BUILTIN',
+          severity: 'error',
+          message: `WEGAME_NODE_BUILTIN: '${extracted.raw}' is a Node builtin and is not available in a mini game`,
+          file: node.sourcePath || id,
+          ...(extracted.loc ? { loc: extracted.loc } : {}),
+        }),
+      )
+      continue
+    }
+    let resolveKind = targetKindFromEdge(extracted.kind)
+    if (walk.adapter.id === 'wegame' && (extracted.kind === EdgeKinds.jsonModule || extracted.raw.endsWith('.json'))) {
+      resolveKind = 'json'
+    }
     const result = tryResolve(walk, {
       request: extracted.raw,
       importer,
@@ -280,6 +307,13 @@ export async function processModule(walk: GraphWalk, id: string): Promise<void> 
         created.kind = 'asset'
       }
     }
+    if (!result.external && walk.adapter.id === 'wegame' && resolveKind === 'json') {
+      const created = walk.nodes.get(to)
+      if (created) {
+        created.kind = 'json'
+        created.meta = { ...created.meta, mpbuildJsonModule: true }
+      }
+    }
     const edge: Edge = {
       from: id,
       to,
@@ -288,6 +322,9 @@ export async function processModule(walk: GraphWalk, id: string): Promise<void> 
       loc: extracted.loc,
       rewritePath: extracted.rewritePath,
       meta: {},
+    }
+    if (walk.adapter.id === 'wegame' && extracted.kind === EdgeKinds.dynamicImport) {
+      edge.affectsOwnership = false
     }
     if (result.external) {
       edge.external = true
@@ -606,6 +643,7 @@ function targetKindFromEdge(kind: string): AbstractKind {
     case EdgeKinds.styleUrl:
       return 'asset'
     case EdgeKinds.jsonPath:
+    case EdgeKinds.jsonModule:
       return 'json'
     default:
       return 'script'
