@@ -40,10 +40,10 @@ Worker 专用分包变体不改构建后的 `game.json`。`scripts/build.mjs` �
 1. 用微信开发者工具导入 `example/minigame/dist` 或 `dist-worker-subpackage`。不要填 `gameRoot`。`project.config.json` 的 `compileType` 应为 `game`。
 2. 把 `appid` 从 `replace-with-real-minigame-appid` 换成你自己的小游戏 AppID。仓库不保存真实 AppID。
 3. 调试基础库至少 3.4.9。普通分包预下载文档从 3.4.9 起；Worker 专用分包从 2.27.3 起。两者不是同一个最低版本。
-4. 主画面应出现菜单、分数和本地目标图。点 Play，点中橙色圆加 10 分，三次命中结束；连续三次点空失败；Restart 回到菜单。听得到 `assets/hit.wav`。资源失败时画面写 `image error` 或 `audio error`。
-5. Stage 1 / Stage 2 是可玩关卡，加载成功后会调用 `enter`。加载过程显示 `progress <name> <percent>%`。Stage 2 画出 `stage-two scene`，点中关卡按钮只显示 `stage-two hit`，不加分。Stage 1 用 `drawImage` 画出 `stages/one/assets/badge.png`，并把共享分数加上 JSON 表里的 25。Preload 只显示已下载，bonus 执行次数不变；Load bonus 之后次数加一，并显示 `bonus-ready`。
-6. Open data 只演示主域设共享画布尺寸、异步 `postMessage`、开放域 `onMessage` 绘制、主域在下一帧 `drawImage` 合成。离开该模式只取消帧循环并丢掉共享画布引用，主域不调用 `sharedCanvas.getContext`。开放域不能反向发消息。画面上的分数是本地示例，不是好友排行。独立分包冷启动画出 `standalone/assets/mark.png`，加载 `__GAME__` 后把同一块上屏画布交给主包，并解绑自己的触摸监听。触摸坐标按窗口尺寸换到 320×480 逻辑坐标。模拟宿主按域区分 API：主域拿到的共享画布拒绝 `getContext`，开放域自己的 `wx.getSharedCanvas` 仍可绘制。这不是微信开发者工具或真机验证。
-7. Worker 按钮在默认产物里直接创建 `workers/compute/index.js`。专用分包产物要先 `preDownloadSubpackage({ packageType: 'workers' })` 成功再创建。再次点击会先 `terminate`。
+4. 主画面应出现太阳角色、菜单、分数和彩色游戏按钮。点“开始游戏”，点中太阳加 10 分，三次命中结束；连续三次点空失败；“重新开始”回到菜单。听得到 `assets/hit.wav`。资源失败时画面写 `image error` 或 `audio error`。
+5. “晴空关卡” / “云朵关卡”是可玩关卡，加载成功后会调用 `enter`。加载过程显示 `progress <name> <percent>%`。“云朵关卡”画出 `stage-two scene`，点中关卡按钮只显示 `stage-two hit`，不加分。“晴空关卡”用 `drawImage` 画出 `stages/one/assets/badge.png`，并把共享分数加上 JSON 表里的 25。“预载奖励”只显示已下载，bonus 执行次数不变；“领取奖励”之后次数加一，并显示 `bonus-ready`。
+6. “开放数据”只演示主域设共享画布尺寸、异步 `postMessage`、开放域 `onMessage` 绘制、主域在下一帧 `drawImage` 合成。离开该模式只取消帧循环并丢掉共享画布引用，主域不调用 `sharedCanvas.getContext`。开放域不能反向发消息。画面上的分数是本地示例，不是好友排行。独立分包冷启动画出 `standalone/assets/mark.png`，加载 `__GAME__` 后把同一块上屏画布交给主包，并解绑自己的触摸监听。触摸坐标按窗口尺寸换到 320×480 逻辑坐标。模拟宿主按域区分 API：主域拿到的共享画布拒绝 `getContext`，开放域自己的 `wx.getSharedCanvas` 仍可绘制。这不是微信开发者工具或真机验证。
+7. “Worker 计算”按钮在默认产物里直接创建 `workers/compute/index.js`。专用分包产物要先 `preDownloadSubpackage({ packageType: 'workers' })` 成功再创建。再次点击会先 `terminate`。
 8. 独立分包冷启动：编译模式选择自定义，入口目录填 `standalone`。它应画出自己的画面、`solo-ready` 和 `standalone/assets/mark.png`，不依赖主包先启动。按钮会 `loadSubpackage({ name: '__GAME__' })`，成功后主包菜单出现在同一块上屏画布上。
 9. `parallelPreloadSubpackages` 声明了 `stage-one`。正式版才会并行预下载；开发版里看得到配置，不能据此声称下载已经变快。
 
