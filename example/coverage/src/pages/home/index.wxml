@@ -1,6 +1,8 @@
 <import src="./tpl.wxml"/>
 <include src="./part.wxml"/>
 <wxs src="./home.wxs" module="m"/>
+<badge/>
+<template is="cov"/>
 <!-- @ifdef wx -->
 <view>wx-tpl</view>
 <!-- @endif -->
