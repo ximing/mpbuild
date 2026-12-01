@@ -116,7 +116,7 @@ describe('rewriteCode', () => {
     })
     const value = JSON.parse(code).usingComponents.x as string
     expect(value.startsWith('./') || value.startsWith('../')).toBe(true)
-    expect(value).toBe('../../components/comp.js')
+    expect(value).toBe('../../components/comp')
   })
 
   it('rewrites json paths from outputDir with a leading slash when componentRelative is false', () => {
@@ -148,7 +148,7 @@ describe('rewriteCode', () => {
       componentRelative: false,
       outputDir: 'dist',
     })
-    expect(JSON.parse(code).usingComponents.x).toBe('/components/comp.js')
+    expect(JSON.parse(code).usingComponents.x).toBe('/components/comp')
   })
 
   it('replaces template quoted attribute values without serializing the tree', () => {

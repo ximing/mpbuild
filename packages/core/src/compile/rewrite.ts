@@ -75,7 +75,11 @@ function rewriteJson(
       if (pointer === undefined) {
         continue
       }
-      setJsonPointer(data, pointer, destSpecifierOf(item, placement, plan, componentRelative, outputDir))
+      const dest = destSpecifierOf(item, placement, plan, componentRelative, outputDir)
+      // Component declarations address a file group, not its JavaScript entry.
+      const componentPath = /^\/usingComponents\/[^/]+$/.test(pointer) ||
+        /^\/componentGenerics\/[^/]+\/default$/.test(pointer)
+      setJsonPointer(data, pointer, componentPath && !isExternalSpecifier(dest) ? dest.replace(/\.js$/, '') : dest)
     }
     out = code.includes('\n') ? JSON.stringify(data, null, 2) : JSON.stringify(data)
   }

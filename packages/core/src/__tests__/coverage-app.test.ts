@@ -66,6 +66,9 @@ describe('example/coverage', () => {
       })
       expect(built.status, `${built.stdout}\n${built.stderr}`).toBe(0)
 
+      const existingProject = existsSync(join(dist, 'project.config.json'))
+        ? JSON.parse(readDist('project.config.json'))
+        : undefined
       const spawned = mpb(['build'])
       expect(spawned.status, `${spawned.stdout}\n${spawned.stderr}`).toBe(0)
 
@@ -99,8 +102,8 @@ describe('example/coverage', () => {
         usingComponents: { badge: string }
         componentGenerics: { item: { default: string }; slot: boolean }
       }
-      expect(homeJson.usingComponents.badge).toContain('badge')
-      expect(homeJson.componentGenerics.item.default).toContain('generic-item')
+      expect(homeJson.usingComponents.badge).toBe('../../components/badge/index')
+      expect(homeJson.componentGenerics.item.default).toBe('../../components/generic-item/index')
       expect(homeJson.componentGenerics.slot).toBe(true)
 
       const homeWxml = readDist('pages/home/index.wxml')
@@ -135,7 +138,7 @@ describe('example/coverage', () => {
 
       const projectConfigText = readDist('project.config.json')
       expect(projectConfigText).toContain('coverage')
-      expect(projectConfigText).toContain('touristappid')
+      expect(JSON.parse(projectConfigText).appid).toBe(existingProject?.appid ?? 'touristappid')
 
       const appJson = JSON.parse(readDist('app.json')) as AppJson
       expect(appJson.pages).toContain('pages/home/index')
