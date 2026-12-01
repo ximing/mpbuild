@@ -1,6 +1,6 @@
 # 微信小游戏构建支持：技术方案与验收依据
 
-状态：小游戏目标已在仓库实现。2026-11-30 的设计依据见 [核验报告](./wegame-evidence-review.md) 和 [开发任务](./wegame-tasks.md)。2026-12-01 的第一轮实现复核发现了 R1–R10 与 P2，修复记录见 [复核修复](./wegame-review-fixes.md)。同一天的第二轮独立复核发现了 R2-N1 至 R2-N8，修复记录见 [第二轮复核修复](./wegame-review-fixes-round2.md)。第三轮发现了 R3-F1 至 R3-F5，修复记录见 [第三轮复核修复](./wegame-review-fixes-round3.md)。第四轮发现了 R4-F1，修复记录见 [第四轮复核修复](./wegame-review-fixes-round4.md)。第五轮发现了 R5-F1，修复记录见 [第五轮复核修复](./wegame-review-fixes-round5.md)。第六轮发现了 R6-F1、R6-F2 和 R6-F3，修复记录见 [第六轮复核修复](./wegame-review-fixes-round6.md)。前六轮复核保留为历史证据。[第七轮独立复核](./wegame-implementation-review-round7.md)已通过，所有已报告阻断关闭，可按本地工程验证范围交付。后续开发者工具实测与配置勘误见 [模拟器验收](./wegame-simulator-validation.md)。真机未验证。
+状态：小游戏目标已在仓库实现。第七轮复核通过，已报告阻断关闭，可按本地工程验证范围交付。开发者工具已覆盖普通分包、预下载、两种 Worker 和开放域；独立分包冷启动和真机未验证。设计核验、实现复核、修复记录、任务、本地命令和模拟器实测都在 [docs/archive/wegame/](./archive/wegame/wegame-validation.md)。
 
 本文区分平台事实、仓库现状、设计决策和待验证项。文档通过核验不代表实现完成；构建通过不代表真机、上传审核或正式版功能已经验证。
 
@@ -162,7 +162,7 @@ Worker 普通模式/分包模式可提供两份配置或明确的构建变体，
 
 用户指定：主协调者产出本文 -> Orca Codex 核验并拆分开发任务 -> Orca Grok 实现 -> Orca Codex review -> 修复并复核 -> 交付 demo 与证据。
 
-Codex 文档核验产物建议为 `docs/wegame-evidence-review.md`，逐条列出事实依据、代码依据、设计判断、未决项和必要修正；任务拆分为 `docs/wegame-tasks.md`，列明依赖、修改范围、验收命令与交付物。文档事实问题应在开发前修正。
+Codex 文档核验产物建议为 `docs/archive/wegame/wegame-evidence-review.md`，逐条列出事实依据、代码依据、设计判断、未决项和必要修正；任务拆分为 `docs/archive/wegame/wegame-tasks.md`，列明依赖、修改范围、验收命令与交付物。文档事实问题应在开发前修正。
 
 开发结束后保存 review 及最终验收记录。发现阻断性问题交回 Grok 修复，不能以 review 完成代替修复完成。开发者工具/真机不可用时明确标记未验证，并交付可执行的手动检查步骤。
 
@@ -185,4 +185,4 @@ Codex 文档核验产物建议为 `docs/wegame-evidence-review.md`，逐条列�
 - `componentRelative: false` 对 wegame 脚本仍然输出相对 require。
 - 示例用 `MINIGAME_VARIANT=worker-subpackage` 复制出第二份源码根，避免构建后再改 `game.json`。
 
-验收记录见 [wegame-validation.md](./wegame-validation.md)。
+本地命令验收见 [wegame-validation.md](./archive/wegame/wegame-validation.md)。开发者工具实测见 [模拟器验收](./archive/wegame/wegame-simulator-validation.md)。

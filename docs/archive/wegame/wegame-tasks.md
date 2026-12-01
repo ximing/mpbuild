@@ -1,6 +1,6 @@
 # 微信小游戏支持：Grok 开发任务
 
-依据：[已修订设计](./wegame-design.md)、[独立证据核验](./wegame-evidence-review.md)。本文件中的 API、诊断名和测试文件名是待实现约定，不是现有能力。主协调者负责派发 Grok；开发完成后交 Orca Codex review，再修复复核。本阶段没有派发或修改实现。
+依据：[已修订设计](../../wegame-design.md)、[独立证据核验](./wegame-evidence-review.md)。本文件中的 API、诊断名和测试文件名是待实现约定，不是现有能力。主协调者负责派发 Grok；开发完成后交 Orca Codex review，再修复复核。本阶段没有派发或修改实现。
 
 ## 全局约束和配置约定（design）
 
@@ -114,7 +114,7 @@ defineConfig({
 
 ## T7：回归、交付记录与独立 review 门槛
 
-依赖：T6。范围：测试/缺陷修复、`docs/wegame-implementation-review.md` 或最终验收文档、demo README。先完成开发和测试，再交协调者派 Codex review；不能把此阶段文档核验当作实现 review。
+依赖：T6。范围：测试/缺陷修复、`docs/archive/wegame/wegame-implementation-review.md` 或最终验收文档、demo README。先完成开发和测试，再交协调者派 Codex review；不能把此阶段文档核验当作实现 review。
 
 从仓库根运行（新增 demo scripts 按 T6 实现；以下是交付目标，不表示现在存在）：
 

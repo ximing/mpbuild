@@ -1,6 +1,6 @@
 # mpbuild 微信小游戏示例
 
-本地工程已通过 [Codex 独立复核](../../docs/wegame-implementation-review-round7.md)。完整依据和命令结果见 [验收记录](../../docs/wegame-validation.md)；后续 [开发者工具模拟器实测](../../docs/wegame-simulator-validation.md) 已覆盖普通分包、预下载、两种 Worker 和开放域；独立分包冷启动仍待验证，真机未验证。
+构建约定见 [技术方案](../../docs/wegame-design.md)。[开发者工具模拟器实测](../../docs/archive/wegame/wegame-simulator-validation.md) 已覆盖普通分包、预下载、两种 Worker 和开放域；独立分包冷启动仍待验证，真机未验证。
 
 这个目录演示 mpbuild 的 `target: 'wegame'`。它是一个可点击的小游戏构建样例，覆盖普通分包、自包含单文件分包、独立分包、开放数据域和 Worker。它不实现登录、支付、广告或好友排行云权限，也不能代表微信全部 API。
 

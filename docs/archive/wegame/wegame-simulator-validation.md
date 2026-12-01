@@ -23,17 +23,17 @@
 
 | 检查 | 实际结果 | 证据 |
 | --- | --- | --- |
-| 主包启动与本地图片 | 显示菜单，`image ok` | [Stage 2](assets/wegame-simulator/stage-two.jpg) |
-| Stage 1 普通目录分包 | `loaded stage-one score:25`，共享分数 25，关卡图片可见，完成进度 100% | [重试成功](assets/wegame-simulator/load-retry.jpg) |
-| Stage 2 普通目录分包 | 加载后点击关卡按钮显示 `stage-two hit`，分数不变，完成进度 100% | [Stage 2](assets/wegame-simulator/stage-two.jpg) |
-| 单文件分包预下载 | `preload downloaded`，`exec bonus 0`，尚未执行 | [预下载](assets/wegame-simulator/preload.jpg) |
-| 单文件分包执行 | 点 Load bonus 后 `bonus-ready`，`exec bonus 1` | [加载](assets/wegame-simulator/bonus.jpg) |
+| 主包启动与本地图片 | 显示菜单，`image ok` | [Stage 2](../../assets/wegame-simulator/stage-two.jpg) |
+| Stage 1 普通目录分包 | `loaded stage-one score:25`，共享分数 25，关卡图片可见，完成进度 100% | [重试成功](../../assets/wegame-simulator/load-retry.jpg) |
+| Stage 2 普通目录分包 | 加载后点击关卡按钮显示 `stage-two hit`，分数不变，完成进度 100% | [Stage 2](../../assets/wegame-simulator/stage-two.jpg) |
+| 单文件分包预下载 | `preload downloaded`，`exec bonus 0`，尚未执行 | [预下载](../../assets/wegame-simulator/preload.jpg) |
+| 单文件分包执行 | 点 Load bonus 后 `bonus-ready`，`exec bonus 1` | [加载](../../assets/wegame-simulator/bonus.jpg) |
 | 普通 Worker | 点 Worker 后 `worker total 20` | 默认工程实际画面已读取 |
-| Worker 专用分包 | `worker total 20`；再次点击仍正常 | [Worker](assets/wegame-simulator/worker-subpackage.jpg)，调用追踪见下文 |
-| 开放数据域 | 主域传分数 25，开放域绘制 `local 25`，主域合成可见；退出后可继续游戏 | [开放域复测](assets/wegame-simulator/open-data.jpg) |
-| 三次命中 | `ended`、`score:30`、`audio ok` | [结束](assets/wegame-simulator/game-ended.jpg)；未通过人耳确认声音 |
-| 三次未命中、Restart | `failed`、`score:0`；Restart 回到菜单 | [失败](assets/wegame-simulator/game-failed.jpg) |
-| 分包失败与重试 | 临时注入 Stage 1 下载失败，显示 `load-fail stage-one`；恢复真实 API 后点击成功 | [注入失败](assets/wegame-simulator/load-failure-injected.jpg)、[重试](assets/wegame-simulator/load-retry.jpg) |
+| Worker 专用分包 | `worker total 20`；再次点击仍正常 | [Worker](../../assets/wegame-simulator/worker-subpackage.jpg)，调用追踪见下文 |
+| 开放数据域 | 主域传分数 25，开放域绘制 `local 25`，主域合成可见；退出后可继续游戏 | [开放域复测](../../assets/wegame-simulator/open-data.jpg) |
+| 三次命中 | `ended`、`score:30`、`audio ok` | [结束](../../assets/wegame-simulator/game-ended.jpg)；未通过人耳确认声音 |
+| 三次未命中、Restart | `failed`、`score:0`；Restart 回到菜单 | [失败](../../assets/wegame-simulator/game-failed.jpg) |
+| 分包失败与重试 | 临时注入 Stage 1 下载失败，显示 `load-fail stage-one`；恢复真实 API 后点击成功 | [注入失败](../../assets/wegame-simulator/load-failure-injected.jpg)、[重试](../../assets/wegame-simulator/load-retry.jpg) |
 
 Worker 专用分包的临时透传追踪记录如下。包装函数调用原生 API，没有伪造下载结果；采集后已恢复原函数。
 

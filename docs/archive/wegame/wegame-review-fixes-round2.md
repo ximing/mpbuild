@@ -27,7 +27,7 @@
 
 ## 失败保护与插件契约
 
-提交协议写在 `packages/core/src/compile/output-boundary.ts`，设计说明在 [设计](./wegame-design.md) 第 11 节。它只保证进程还活着时的恢复，不保证崩溃级原子性。
+提交协议写在 `packages/core/src/compile/output-boundary.ts`，设计说明在 [设计](../../wegame-design.md) 第 11 节。它只保证进程还活着时的恢复，不保证崩溃级原子性。
 
 1. 预检不改输出目录。每条写入、保留、删除和报告路径都做规范化和真实祖先检查。目录外、路径中的符号链接、符号链接环、父级是普通文件、同一物理文件（同一 `dev:ino`，含硬链接）都在这里失败。目录外的条目不会从体积统计里静默丢掉后再写盘。
 2. `commitOutput` 把真实输出目录改名到同级 `.${basename}.mpbuild-backup-${pid}-...`，用 `open(..., 'wx')` 写出本轮完整树，再写报告，成功后删除备份。配置的输出路径若是符号链接，改名的是链接目标。

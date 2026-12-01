@@ -39,7 +39,7 @@
 | `pkg-b/index` | 普通分包进入成功，元素文本为 pkg-b |
 | `pkg-ind/index` | 独立分包页面导航成功，元素文本为 pkg-ind；这不是独立包冷启动验收 |
 
-![首页组件与模板实测](assets/coverage-simulator/home.jpg)
+![首页组件与模板实测](../assets/coverage-simulator/home.jpg)
 
 最后返回首页。控制台 error/fail 过滤结果为空；仍有示例中 `slot: true` 未实例化的 generic 警告，不影响页面显示。自动化工具的 badge selector 未命中、callMethod onShow 调用失败，故组件渲染以截图为证，没有把工具方法调用成功当成运行时证明。页面内部依赖导出的逐项值没有通过自动化读取验证；其输出结构由本地集成测试覆盖。
 
