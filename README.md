@@ -21,6 +21,10 @@
 <p align="center">
   <a href="https://ximing.github.io/mpbuild/">文档站</a>
   ·
+  <a href="example/demo/">本地示例</a>
+  ·
+  <a href="https://ximing.ren/works/mpbuild/">构建原理</a>
+  ·
   <a href="https://ximing.github.io/mpbuild/#/guide/getting-started">快速开始</a>
   ·
   <a href="https://ximing.github.io/mpbuild/#/migration/from-v4">从 4.x 迁移</a>
